@@ -59,6 +59,68 @@ h1 {
   background: #1a4a7a;
 }
 
+/* Bulk import */
+.bulk-section {
+  margin-bottom: 1.5rem;
+}
+
+.bulk-toggle-btn {
+  background: none;
+  border: 1px solid #333;
+  border-radius: 6px;
+  color: #aaa;
+  cursor: pointer;
+  font-size: 0.85rem;
+  padding: 0.4rem 0.75rem;
+}
+
+.bulk-toggle-btn:hover {
+  color: #e0e0e0;
+  border-color: #555;
+}
+
+.bulk-input {
+  margin-top: 0.75rem;
+}
+
+.bulk-input textarea {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid #333;
+  border-radius: 6px;
+  background: #16213e;
+  color: #e0e0e0;
+  font-size: 0.9rem;
+  font-family: monospace;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.bulk-input textarea::placeholder {
+  color: #555;
+}
+
+.bulk-error {
+  color: #e94560;
+  font-size: 0.85rem;
+  margin-top: 0.5rem;
+}
+
+.bulk-import-btn {
+  margin-top: 0.5rem;
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 6px;
+  background: #0f3460;
+  color: #e0e0e0;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.bulk-import-btn:hover {
+  background: #1a4a7a;
+}
+
 /* Timer list */
 .timer-list {
   list-style: none;

@@ -11,6 +11,34 @@ function toSeconds(timer) {
   return timer.minutes * 60 + timer.seconds
 }
 
+function parseDuration(str) {
+  const trimmed = str.trim()
+  const match = trimmed.match(/^(?:(\d+)m)?(?:(\d+)s)?$/)
+  if (!match || (!match[1] && !match[2])) return null
+  const minutes = parseInt(match[1] || '0', 10)
+  const seconds = parseInt(match[2] || '0', 10)
+  if (seconds > 59) return null
+  if (minutes > 99) return null
+  return { minutes, seconds }
+}
+
+function parseTimerConfig(text) {
+  const lines = text.split('\n').filter((l) => l.trim())
+  const timers = []
+  for (const line of lines) {
+    const commaIdx = line.lastIndexOf(',')
+    if (commaIdx === -1) return { error: `Invalid line (missing comma): "${line}"` }
+    const name = line.slice(0, commaIdx).trim()
+    const durationStr = line.slice(commaIdx + 1)
+    if (!name) return { error: `Empty name in line: "${line}"` }
+    const duration = parseDuration(durationStr)
+    if (!duration) return { error: `Invalid duration "${durationStr.trim()}" in line: "${line}"` }
+    if (duration.minutes === 0 && duration.seconds === 0) return { error: `Duration must be > 0 in line: "${line}"` }
+    timers.push({ name, ...duration })
+  }
+  return { timers }
+}
+
 function App() {
   const [timers, setTimers] = useState([
     { id: 1, name: 'Warm Up', minutes: 3, seconds: 30 },
@@ -20,6 +48,9 @@ function App() {
   const [minutes, setMinutes] = useState(0)
   const [seconds, setSeconds] = useState(0)
   const nextId = useRef(3)
+  const [showBulkInput, setShowBulkInput] = useState(false)
+  const [bulkText, setBulkText] = useState('')
+  const [bulkError, setBulkError] = useState('')
 
   const [running, setRunning] = useState(false)
   const [paused, setPaused] = useState(false)
@@ -130,6 +161,23 @@ function App() {
     setTimers((prev) => prev.filter((t) => t.id !== id))
   }
 
+  const importBulkTimers = () => {
+    if (!bulkText.trim()) return
+    const result = parseTimerConfig(bulkText)
+    if (result.error) {
+      setBulkError(result.error)
+      return
+    }
+    const newTimers = result.timers.map((t) => ({
+      id: nextId.current++,
+      ...t,
+    }))
+    setTimers((prev) => [...prev, ...newTimers])
+    setBulkText('')
+    setBulkError('')
+    setShowBulkInput(false)
+  }
+
   return (
     <div className="app">
       <h1>Timer Sequence</h1>
@@ -167,6 +215,31 @@ function App() {
           </label>
           <button type="submit">Add</button>
         </form>
+      )}
+
+      {!running && !finished && (
+        <div className="bulk-section">
+          <button
+            className="bulk-toggle-btn"
+            onClick={() => { setShowBulkInput(!showBulkInput); setBulkError('') }}
+          >
+            {showBulkInput ? 'Hide' : 'Import from text'}
+          </button>
+          {showBulkInput && (
+            <div className="bulk-input">
+              <textarea
+                value={bulkText}
+                onChange={(e) => { setBulkText(e.target.value); setBulkError('') }}
+                placeholder={'warmup,60m2s\nworkout,10m\nrest,30s'}
+                rows={5}
+              />
+              {bulkError && <div className="bulk-error">{bulkError}</div>}
+              <button className="bulk-import-btn" onClick={importBulkTimers}>
+                Import
+              </button>
+            </div>
+          )}
+        </div>
       )}
 
       {running && currentIndex < timers.length && (
